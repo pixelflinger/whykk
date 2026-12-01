@@ -16,9 +16,9 @@
 
         include 'tos.i'
 
- 	    text
+        text
 
-	    jmp     init
+        jmp     init
 
 ; -----------------------------------------------------------------------------
 ; Macros for dealing with syscalls and XBRA
@@ -26,13 +26,13 @@
 
 ; generate a syscall stackframe
 RTE_STACKFRAME macro
-	    ; this emulates a "trap" stack frame
-	    tst.w	    $59e.w
-	    beq.s	    .short_stack_frame\@
-	    clr.w       -(sp)
+        ; this emulates a "trap" stack frame
+        tst.w       $59e.w
+        beq.s       .short_stack_frame\@
+        clr.w       -(sp)
 .short_stack_frame\@
-	    move.l      \1,-(sp)
-	    move.w      sr,-(sp)
+        move.l      \1,-(sp)
+        move.w      sr,-(sp)
         endm
 
 
@@ -44,7 +44,7 @@ XBRA_FALLTHROUGH macro
 
 XBRA_SYSCALL_FALLTHROUGH macro
         RTE_STACKFRAME #.return\@
-	    XBRA_FALLTHROUGH \1
+        XBRA_FALLTHROUGH \1
 .return\@
         ; this is where the syscall's rte will return to
         endm
@@ -58,17 +58,17 @@ XBRA_SYSCALL_FALLTHROUGH macro
         dc.l    0
 xbios_hook:
         ; syscall parameters pointer returned in a0
-	    btst	    #5,(sp)             ; check if we were called from supervisor
-	    bne.s	    .get_params_super   ; yes, use sp
+        btst        #5,(sp)             ; check if we were called from supervisor
+        bne.s       .get_params_super   ; yes, use sp
         ; User mode path
-        move.l	    usp,a0              ; no, use usp
+        move.l      usp,a0              ; no, use usp
         bra.s       .got_params         ; continue to opcode check
 .get_params_super:
         ; Supervisor mode path
-        lea	        6(sp),a0            ; when using sp, we need to offset for the parameters
-	    tst.w	    $59e.w              ; check for long/short stack frame
-	    beq.s	    .got_params         ; branch if short
-	    addq.w	    #2,a0               ; adjust for long stack frame (68010+)
+        lea         6(sp),a0            ; when using sp, we need to offset for the parameters
+        tst.w       $59e.w              ; check for long/short stack frame
+        beq.s       .got_params         ; branch if short
+        addq.w      #2,a0               ; adjust for long stack frame (68010+)
 .got_params:
 
         move.w      (a0),d0             ; Get opcode
@@ -121,7 +121,7 @@ settime_hook
 
 gettime_hook
         ; pretend we're doing a gettime call
-	    move.w      #OpGettime,-(sp)
+        move.w      #OpGettime,-(sp)
         XBRA_SYSCALL_FALLTHROUGH xbios_hook
         addq.w      #2,sp
 
@@ -157,8 +157,8 @@ init:
 
         ; Terminate and stay resident (Ptermres)
         lea.l       TSR_end(pc),a0   ; calculate how much memory we need to
-	    suba.l      4(sp),a0         ; keep as (TSR_end - _basepage)
-	    move.l      a0,d0
+        suba.l      4(sp),a0         ; keep as (TSR_end - _basepage)
+        move.l      a0,d0
         Ptermres0   d0
 
 .exit
@@ -185,13 +185,13 @@ main:
         move.l      d0,-4(a0)           ; This writes into the TEXT section!
 
         ; See if we're already installed
-        move.l	    d0,a0               ; XBIOS vector
-.next   cmp.l	    #'XBRA',-12(a0)     ; Check if it is a XBRA marker
-        bne.b	    .install            ; no, continue
-        cmp.l	    #'WHYK',-8(a0)      ; Check our XBRA marker
-        beq.b	    .exit               ; we found us, stop
-	    move.l	    -4(a0),a0           ; Get next vector in the chain
-        bra.s	    .next
+        move.l      d0,a0               ; XBIOS vector
+.next   cmp.l       #'XBRA',-12(a0)     ; Check if it is a XBRA marker
+        bne.b       .install            ; no, continue
+        cmp.l       #'WHYK',-8(a0)      ; Check our XBRA marker
+        beq.b       .exit               ; we found us, stop
+        move.l      -4(a0),a0           ; Get next vector in the chain
+        bra.s       .next
 
 .install
         ; Get XBIOS' jumptable:

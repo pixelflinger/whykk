@@ -1,5 +1,5 @@
 ;
-;  Copyright (C) 2025 Mathias Agopian
+;  Copyright (C) 2026 Mathias Agopian
 ;
 ;  Licensed under the Apache License, Version 2.0 (the "License");
 ;  you may not use this file except in compliance with the License.
@@ -235,10 +235,12 @@ main:
         rts
 
 ; -----------------------------------------------------------------------------
-; get_tos_version - returns the TOS version in d0
+; get_tos_version - returns the TOS version in d0 (preserves all other regs)
 ; -----------------------------------------------------------------------------
 get_tos_version:
+        movem.l d1-d2/a0-a2,-(sp)
         Supexc  .tos(pc)
+        movem.l (sp)+,d1-d2/a0-a2
         rts
 .tos    move.l  _sysbase,a0
         move.w  2(a0),d0
@@ -251,7 +253,7 @@ get_tos_version:
         data
 
 msg_welcome
-        dc.b    'WHYKK v0.3.0 (c) 2025 Mathias Agopian', 13, 10, 0
+        dc.b    'WHYKK v0.3.1 (c) 2026 Mathias Agopian', 13, 10, 0
 
 msg_already_installed
         dc.b    7, 'Already installed.', 13, 10, 0

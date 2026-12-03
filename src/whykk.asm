@@ -253,7 +253,7 @@ get_tos_version:
         data
 
 msg_welcome
-        dc.b    'WHYKK v0.3.1 (c) 2026 Mathias Agopian', 13, 10, 0
+        dc.b    'WHYKK v0.3.2 (c) 2026 Mathias Agopian', 13, 10, 0
 
 msg_already_installed
         dc.b    7, 'Already installed.', 13, 10, 0

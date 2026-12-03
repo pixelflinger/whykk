@@ -33,6 +33,7 @@ macro(add_asm_target target_name)
         ARGS
             $<$<OR:$<CONFIG:Release>,$<CONFIG:MinSizeRel>>:-nosym>
             -Ftos
+            -tos-flags=1
             -m68000
             -o
             ${OUTPUT_FILE}
